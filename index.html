@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Word Shooter - Extreme Edition</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+        
+        .game-container {
+            width: 900px;
+            max-width: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(255, 0, 0, 0.5);
+            overflow: hidden;
+            position: relative;
+            border: 2px solid #ff0000;
+        }
+        
+        .header {
+            background: linear-gradient(to right, #ff0000, #ff8c00);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+            border-bottom: 2px solid #ffcc00;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            color: #ffcc00;
+        }
+        
+        .creator {
+            position: absolute;
+            top: 10px;
+            right: 20px;
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.9);
+        }
+        
+        .contact-btn {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 10px 20px;
+            background: rgba(255, 204, 0, 0.3);
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: bold;
+            transition: all 0.3s;
+            border: 2px solid #ffcc00;
+        }
+        
+        .contact-btn:hover {
+            background: rgba(255, 204, 0, 0.5);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(255, 204, 0, 0.5);
+        }
+        
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            background: #2c3e50;
+            color: white;
+            padding: 15px 20px;
+            border-bottom: 2px solid #ff0000;
+        }
+        
+        .info-box {
+            text-align: center;
+            background: rgba(255, 0, 0, 0.2);
+            padding: 10px 15px;
+            border-radius: 8px;
+            min-width: 100px;
+            border: 1px solid #ff0000;
+        }
+        
+        .info-label {
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+            color: #ffcc00;
+        }
+        
+        .info-value {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: #ffffff;
+            text-shadow: 0 0 10px #ff0000;
+        }
+        
+        .game-area {
+            position: relative;
+            height: 400px;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><rect fill="rgba(60, 0, 0, 0.3)" x="0" y="0" width="100" height="100"/></svg>');
+            overflow: hidden;
+            border-bottom: 5px solid #ff0000;
+        }
+        
+        .word {
+            position: absolute;
+            display: flex;
+            gap: 5px;
+            animation: float 3s infinite alternate ease-in-out;
+        }
+        
+        .letter {
+            font-size: 28px;
+            font-weight: bold;
+            color: #fff;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            padding: 10px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-width: 40px;
+            height: 50px;
+            transition: all 0.3s;
+            animation: pulse 2s infinite;
+            background: linear-gradient(135deg, #ff0000, #ff8c00);
+            border: 1px solid #ffcc00;
+        }
+        
+        .letter.correct {
+            background: linear-gradient(135deg, #00ff00, #00cc00);
+            animation: explode 0.5s forwards;
+        }
+        
+        .current-target {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            font-size: 1.5rem;
+            display: flex;
+            gap: 10px;
+            animation: glow 2s infinite alternate;
+            border: 2px solid #ffcc00;
+        }
+        
+        .target-letter {
+            width: 40px;
+            height: 50px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #ffcc00;
+            color: #000;
+            border-radius: 5px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        
+        .target-letter.correct {
+            background: #00ff00;
+            color: #000;
+            animation: pop 0.3s;
+        }
+        
+        .gun-keyboard {
+            padding: 20px;
+            background: #2c3e50;
+            text-align: center;
+            position: relative;
+            border-top: 5px solid #ff0000;
+        }
+        
+        .gun-container {
+            position: relative;
+            width: 300px;
+            height: 150px;
+            margin: 0 auto 20px;
+        }
+        
+        .gun-body {
+            position: absolute;
+            width: 250px;
+            height: 60px;
+            background: linear-gradient(to bottom, #900, #600);
+            border-radius: 10px;
+            bottom: 0;
+            left: 0;
+            box-shadow: 0 5px 15px rgba(255, 0, 0, 0.5);
+        }
+        
+        .gun-handle {
+            position: absolute;
+            width: 50px;
+            height: 80px;
+            background: linear-gradient(to right, #900, #600);
+            border-radius: 0 0 10px 10px;
+            bottom: -70px;
+            left: 30px;
+            box-shadow: 0 5px 15px rgba(255, 0, 0, 0.5);
+        }
+        
+        .gun-barrel {
+            position: absolute;
+            width: 180px;
+            height: 30px;
+            background: linear-gradient(to bottom, #666, #333);
+            border-radius: 10px 0 0 10px;
+            bottom: 15px;
+            right: -150px;
+            box-shadow: 0 5px 15px rgba(255, 0, 0, 0.5);
+        }
+        
+        .gun-sight {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: #ff0000;
+            border-radius: 50%;
+            bottom: 45px;
+            right: -160px;
+            box-shadow: 0 0 10px rgba(255, 0, 0, 0.7);
+            animation: target 1.5s infinite alternate;
+        }
+        
+        .keyboard-row {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 10px;
+        }
+        
+        .key {
+            width: 50px;
+            height: 50px;
+            margin: 5px;
+            background: linear-gradient(to bottom, #ff0000, #cc0000);
+            border: 2px solid #ffcc00;
+            border-radius: 8px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            font-size: 20px;
+            color: #fff;
+            box-shadow: 0 4px 8px rgba(255, 0, 0, 0.5);
+            transition: all 0.1s;
+            user-select: none;
+            cursor: pointer;
+            text-shadow: 0 0 5px #000;
+        }
+        
+        .key:hover {
+            background: linear-gradient(to bottom, #ff6b6b, #ff0000);
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(255, 0, 0, 0.7);
+        }
+        
+        .key:active {
+            transform: scale(0.95);
+            box-shadow: 0 2px 4px rgba(255, 0, 0, 0.3);
+        }
+        
+        .controls {
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #1c2c3c;
+            border-top: 2px solid #ff0000;
+        }
+        
+        .difficulty-select {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .difficulty-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .difficulty-btn.easy {
+            background: #2ecc71;
+            color: white;
+        }
+        
+        .difficulty-btn.medium {
+            background: #f39c12;
+            color: white;
+        }
+        
+        .difficulty-btn.hard {
+            background: #e74c3c;
+            color: white;
+        }
+        
+        .difficulty-btn.active {
+            transform: scale(1.1);
+            box-shadow: 0 0 10px rgba(255, 0, 0, 0.5);
+        }
+        
+        .start-btn {
+            padding: 12px 30px;
+            background: linear-gradient(to right, #ff0000, #cc0000);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 8px rgba(255, 0, 0, 0.5);
+            border: 1px solid #ffcc00;
+        }
+        
+        .start-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(255, 0, 0, 0.7);
+        }
+        
+        .start-btn:active {
+            transform: translateY(0);
+        }
+        
+        .instructions {
+            padding: 20px;
+            background: #1c2c3c;
+            border-top: 1px solid #ff0000;
+            position: relative;
+            color: #fff;
+        }
+        
+        .instructions h2 {
+            color: #ffcc00;
+            margin-bottom: 10px;
+        }
+        
+        .instructions p {
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+        
+        .service-info {
+            background: rgba(255, 0, 0, 0.2);
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            border-left: 4px solid #ffcc00;
+        }
+        
+        .service-info h3 {
+            color: #ffcc00;
+            margin-bottom: 10px;
+        }
+        
+        .service-info ul {
+            margin-left: 20px;
+            margin-bottom: 10px;
+        }
+        
+        .service-info li {
+            margin-bottom: 8px;
+        }
+        
+        .game-over {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            z-index: 100;
+            display: none;
+        }
+        
+        .game-over h2 {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            color: #ff9900;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            animation: gameover 1s infinite alternate;
+        }
+        
+        .final-score {
+            font-size: 2rem;
+            margin-bottom: 30px;
+            color: #ffcc00;
+        }
+        
+        .restart-btn {
+            padding: 15px 40px;
+            background: linear-gradient(to right, #ff0000, #cc0000);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 8px rgba(255, 0, 0, 0.5);
+            border: 1px solid #ffcc00;
+        }
+        
+        .restart-btn:hover {
+            transform: scale(1.05);
+            background: linear-gradient(to right, #cc0000, #ff0000);
+            box-shadow: 0 6px 12px rgba(255, 0, 0, 0.7);
+        }
+        
+        .hit-effect {
+            position: absolute;
+            pointer-events: none;
+            font-size: 24px;
+            font-weight: bold;
+            color: #ff9900;
+            animation: fadeUp 1s forwards;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+        
+        .bullet {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: #f1c40f;
+            border-radius: 50%;
+            z-index: 10;
+            display: none;
+            box-shadow: 0 0 10px #f1c40f;
+        }
+        
+        /* Animations */
+        @keyframes fadeUp {
+            0% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+        }
+        
+        @keyframes shoot {
+            0% {
+                transform: translateX(0) translateY(0);
+                opacity: 1;
+            }
+            100% {
+                transform: translateX(var(--shoot-x)) translateY(var(--shoot-y));
+                opacity: 0;
+            }
+        }
+        
+        @keyframes float {
+            0% {
+                transform: translateY(0px);
+            }
+            100% {
+                transform: translateY(10px);
+            }
+        }
+        
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+                box-shadow: 0 0 5px rgba(255, 0, 0, 0.7);
+            }
+            50% {
+                transform: scale(1.05);
+                box-shadow: 0 0 20px rgba(255, 0, 0, 1);
+            }
+            100% {
+                transform: scale(1);
+                box-shadow: 0 0 5px rgba(255, 0, 0, 0.7);
+            }
+        }
+        
+        @keyframes explode {
+            0% {
+                transform: scale(1);
+                opacity: 1;
+            }
+            50% {
+                transform: scale(1.5);
+                opacity: 0.7;
+            }
+            100% {
+                transform: scale(2);
+                opacity: 0;
+            }
+        }
+        
+        @keyframes glow {
+            0% {
+                box-shadow: 0 0 5px rgba(255, 204, 0, 0.5);
+            }
+            100% {
+                box-shadow: 0 0 20px rgba(255, 204, 0, 0.8);
+            }
+        }
+        
+        @keyframes pop {
+            0% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.2);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+        
+        @keyframes target {
+            0% {
+                transform: scale(1);
+            }
+            100% {
+                transform: scale(1.2);
+            }
+        }
+        
+        @keyframes gameover {
+            0% {
+                transform: scale(1);
+                text-shadow: 0 0 10px rgba(255, 153, 0, 0.7);
+            }
+            100% {
+                transform: scale(1.1);
+                text-shadow: 0 0 20px rgba(255, 153, 0, 1);
+            }
+        }
+        
+        @keyframes fall {
+            from {
+                transform: translateY(-100px);
+            }
+            to {
+                transform: translateY(400px);
+            }
+        }
+        
+        @keyframes danger {
+            0% {
+                background-color: rgba(255, 0, 0, 0.1);
+            }
+            50% {
+                background-color: rgba(255, 0, 0, 0.3);
+            }
+            100% {
+                background-color: rgba(255, 0, 0, 0.1);
+            }
+        }
+        
+        .danger-mode {
+            animation: danger 1s infinite;
+        }
+        
+        .voice-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+            justify-content: center;
+        }
+        
+        .voice-btn {
+            padding: 8px 15px;
+            background: linear-gradient(to bottom, #ff0000, #cc0000);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            border: 1px solid #ffcc00;
+        }
+        
+        .voice-status {
+            font-size: 14px;
+            color: #ffcc00;
+        }
+        
+        @media (max-width: 768px) {
+            .difficulty-select {
+                flex-direction: column;
+                width: 100%;
+                margin-bottom: 15px;
+            }
+            
+            .controls {
+                flex-direction: column;
+            }
+            
+            .game-info {
+                flex-wrap: wrap;
+            }
+            
+            .info-box {
+                margin-bottom: 10px;
+                flex: 1 0 40%;
+            }
+            
+            .key {
+                width: 35px;
+                height: 35px;
+                font-size: 16px;
+                margin: 3px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .letter {
+                font-size: 20px;
+                padding: 5px;
+                min-width: 30px;
+                height: 40px;
+            }
+            
+            .current-target {
+                padding: 10px 15px;
+                font-size: 1.2rem;
+            }
+            
+            .target-letter {
+                width: 30px;
+                height: 40px;
+            }
+            
+            .gun-container {
+                transform: scale(0.8);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="header">
+            <h1>WORD SHOOTER - EXTREME</h1>
+            <div class="creator">Created by Zaib Gondal</div>
+            <p>Type the letters of falling words to shoot them!</p>
+            <a href="https://wa.me/923438220191?text=Hello%20Zaib%20Gondal,%20I%20need%20a%20website%20developed." class="contact-btn" target="_blank">
+                📱 Contact for Website Development - Only 500 PKR
+            </a>
+        </div>
+        
+        <div class="game-info">
+            <div class="info-box">
+                <div class="info-label">LEVEL</div>
+                <div class="info-value" id="level">Easy</div>
+            </div>
+            <div class="info-box">
+                <div class="info-label">SCORE</div>
+                <div class="info-value" id="score">0</div>
+            </div>
+            <div class="info-box">
+                <div class="info-label">MISTAKES</div>
+                <div class="info-value" id="mistakes">0</div>
+            </div>
+            <div class="info-box">
+                <div class="info-label">MISSES LEFT</div>
+                <div class="info-value" id="misses-left">10</div>
+            </div>
+        </div>
+        
+        <div class="game-area" id="game-area">
+            <div class="current-target" id="current-target"></div>
+            <div class="game-over" id="game-over">
+                <h2>MISSION FAILED!</h2>
+                <div class="final-score">Final Score: <span id="final-score">0</span></div>
+                <button class="restart-btn" id="restart-btn">TRY AGAIN</button>
+            </div>
+        </div>
+        
+        <div class="gun-keyboard">
+            <div class="gun-container">
+                <div class="gun-body"></div>
+                <div class="gun-handle"></div>
+                <div class="gun-barrel"></div>
+                <div class="gun-sight"></div>
+            </div>
+            
+            <div class="keyboard-row">
+                <div class="key" data-key="Q">Q</div>
+                <div class="key" data-key="W">W</div>
+                <div class="key" data-key="E">E</div>
+                <div class="key" data-key="R">R</div>
+                <div class="key" data-key="T">T</div>
+                <div class="key" data-key="Y">Y</div>
+                <div class="key" data-key="U">U</div>
+                <div class="key" data-key="I">I</div>
+                <div class="key" data-key="O">O</div>
+                <div class="key" data-key="P">P</div>
+            </div>
+            <div class="keyboard-row">
+                <div class="key" data-key="A">A</div>
+                <div class="key" data-key="S">S</div>
+                <div class="key" data-key="D">D</div>
+                <div class="key" data-key="F">F</div>
+                <div class="key" data-key="G">G</div>
+                <div class="key" data-key="H">H</div>
+                <div class="key" data-key="J">J</div>
+                <div class="key" data-key="K">K</div>
+                <div class="key" data-key="L">L</div>
+            </div>
+            <div class="keyboard-row">
+                <div class="key" data-key="Z">Z</div>
+                <div class="key" data-key="X">X</div>
+                <div class="key" data-key="C">C</div>
+                <div class="key" data-key="V">V</div>
+                <div class="key" data-key="B">B</div>
+                <div class="key" data-key="N">N</div>
+                <div class="key" data-key="M">M</div>
+            </div>
+            
+            <div class="voice-controls">
+                <button class="voice-btn" id="voice-btn">🎤 Enable Voice Control</button>
+                <div class="voice-status" id="voice-status">Voice: Off</div>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <div class="difficulty-select">
+                <button class="difficulty-btn easy active" data-difficulty="easy">Easy (10 misses)</button>
+                <button class="difficulty-btn medium" data-difficulty="medium">Medium (5 misses)</button>
+                <button class="difficulty-btn hard" data-difficulty="hard">Hard (3 misses)</button>
+            </div>
+            <button class="start-btn" id="start-btn">START MISSION</button>
+        </div>
+        
+        <div class="instructions">
+            <h2>HOW TO PLAY</h2>
+            <p>➊ Words will fall from the top of the screen</p>
+            <p>➋ Click the letters on the gun keyboard or use voice commands to shoot the falling words</p>
+            <p>➌ Each correct word gives you points based on word length</p>
+            <p>➍ If a word reaches the bottom, it counts as a miss</p>
+            <p>➎ Game ends when you exceed the maximum allowed misses for your difficulty level</p>
+            
+            <div class="service-info">
+                <h3>🚀 WEBSITE DEVELOPMENT SERVICE</h3>
+                <p>Need a website like this game for your business?</p>
+                <ul>
+                    <li>Simple website: <strong>Only 500 PKR</strong></li>
+                    <li>Professional design</li>
+                    <li>Fast delivery</li>
+                </ul>
+                <p>Click the button above to contact me on WhatsApp for more details!</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Game variables
+            const gameArea = document.getElementById('game-area');
+            const scoreElement = document.getElementById('score');
+            const mistakesElement = document.getElementById('mistakes');
+            const missesLeftElement = document.getElementById('misses-left');
+            const levelElement = document.getElementById('level');
+            const startBtn = document.getElementById('start-btn');
+            const difficultyBtns = document.querySelectorAll('.difficulty-btn');
+            const gameOverScreen = document.getElementById('game-over');
+            const finalScoreElement = document.getElementById('final-score');
+            const restartBtn = document.getElementById('restart-btn');
+            const keys = document.querySelectorAll('.key');
+            const currentTargetElement = document.getElementById('current-target');
+            const gunSight = document.querySelector('.gun-sight');
+            const voiceBtn = document.getElementById('voice-btn');
+            const voiceStatus = document.getElementById('voice-status');
+            
+            let score = 0;
+            let mistakes = 0;
+            let missesLeft = 10;
+            let gameActive = false;
+            let difficulty = 'easy';
+            let fallSpeed = 1;
+            let spawnRate = 3000;
+            let wordInterval;
+            let fallInterval;
+            let activeWords = [];
+            let currentWord = null;
+            let currentLetterIndex = 0;
+            let recognition = null;
+            let voiceActive = false;
+            
+            // Sound effects
+            const shootSound = new Audio('data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBStxtfLIjVMcAB1Sg7zSw5VfLgAADl2Lw9rRlWQuAAAiX4S+2tKYZjIAACRYgL3Z0ZlmMQAAI1iAvdrRmWYyAAAlWIC92dGZZjIAACZYgL3Z0ZlmMgAAJ1iAvdnRmWYyAAAoWIC92dGZZjIAAClYgL3Z0ZlmMgAAKliAvdnRmWYyAAAqWIC92dGZZjIAACtYgL3Z0ZlmMgAALFiAvdnRmWYyAAAtWIC92dGZZjIAAC5YgL3Z0ZlmMgAAL1iAvdnRmWYyAAAwWIC92dGZZjIAADFYgL3Z0ZlmMgAAMliAvdnRmWYyAAAzWIC92dGZZjIAADRYgL3Z0ZlmMgAANViAvdnRmWYyAAA2WIC92dGZZjIAADdYgL3Z0ZlmMgAAOFiAvdnRmWYyAAA5WIC92dGZZjIAADpYgL3Z0ZlmMgAAO1iAvdnRmWYyAAA8WIC92dGZZjIAAD1YgL3Z0ZlmMgAAPliAvdnRmWYyAAA/WIC92dGZZjIAAEBYgL3Z0ZlmMgAAQViAvdnRmWYyAABCWIC92dGZZjIAAENYgL3Z0ZlmMgAARFiAvdnRmWYyAABFWIC92dGZZjIAAEZYgL3Z0ZlmMgAAR1iAvdnRmWYyAABIWIC92dGZZjIAAElYgL3Z0ZlmMgAASliAvdnRmWYyAABLWIC92dGZZjIAAExYgL3Z0ZlmMgAATViAvdnRmWYyAABOWIC92dGZZjIAAE9YgL3Z0ZlmMgAAUFiAvdnRmWYyAABRWIC92dGZZjIAAFJYgL3Z0ZlmMgAAU1iAvdnRmWYyAABUWIC92dGZZjIAAFVYgL3Z0ZlmMgAAVliAvdnRmWYyAABXWIC92dGZZjIAAFhYgL3Z0ZlmMgAAWViAvdnRmWYyAABaWIC92dGZZjIAAFtYgL3Z0ZlmMgAAXFiAvdnRmWYyAABdWIC92dGZZjIAAF5YgL3Z0ZlmMgAAX1iAvdnRmWYyAABgWIC92dGZZjIAA');
+            const hitSound = new Audio('data:audio/wav;base64,UklGRv4HAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQYHAACBhYd+ZltqjKivp4ZXLjBmodDbq2EcBStxtfLIjVMcAB1Sg7zSw5VfLgAADl2Lw9rRlWQuAAAiX4S+2tKYZjIAACRYgL3Z0ZlmMQAAI1iAvdrRmWYyAAAlWIC92dGZZjIAACZYgL3Z0ZlmMgAAJ1iAvdnRmWYyAAAoWIC92dGZZjIAAClYgL3Z0ZlmMgAAKliAvdnRmWYyAAAqWIC92dGZZjIAACtYgL3Z0ZlmMgAALFiAvdnRmWYyAAAtWIC92dGZZjIAAC5YgL3Z0ZlmMgAAL1iAvdnRmWYyAAAwWIC92dGZZjIAADFYgL3Z0ZlmMgAAMliAvdnRmWYyAAAzWIC92dGZZjIAADRYgL3Z0ZlmMgAANViAvdnRmWYyAAA2WIC92dGZZjIAADdYgL3Z0ZlmMgAAOFiAvdnRmWYyAAA5WIC92dGZZjIAADpYgL3Z0ZlmMgAAO1iAvdnRmWYyAAA8WIC92dGZZjIAAD1YgL3Z0ZlmMgAAPliAvdnRmWYyAAA/WIC92dGZZjIAAEBYgL3Z0ZlmMgAAQViAvdnRmWYyAABCWIC92dGZZjIAAENYgL3Z0ZlmMgAARFiAvdnRmWYyAABFWIC92dGZZjIAAEZYgL3Z0ZlmMgAAR1iAvdnRmWYyAABIWIC92dGZZjIAAElYgL3Z0ZlmMgAASliAvdnRmWYyAABLWIC92dGZZjIAAExYgL3Z0ZlmMgAATViAvdnRmWYyAABOWIC92dGZZjIAAE9YgL3Z0ZlmMgAAUFiAvdnRmWYyAABRWIC92dGZZjIAAFJYgL3Z0ZlmMgAAU1iAvdnRmWYyAABUWIC92dGZZjIAAFVYgL3Z0ZlmMgAAVliAvdnRmWYyAABXWIC92dGZZjIAAFhYgL3Z0ZlmMgAAWViAvdnRmWYyAABaWIC92dGZZjIAAFtYgL3Z0ZlmMgAAXFiAvdnRmWYyAABdWIC92dGZZjIAAF5YgL3Z0ZlmMgAAX1iAvdnRmWYyAABgWIC92dGZZjIAAGF=');
+            const explosionSound = new Audio('data:audio/wav;base64,UklGRv4HAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQYHAACBhYd+ZltqjKivp4ZXLjBmodDbq2EcBStxtfLIjVMcAB1Sg7zSw5VfLgAADl2Lw9rRlWQuAAAiX4S+2tKYZjIAACRYgL3Z0ZlmMQAAI1iAvdrRmWYyAAAlWIC92dGZZjIAACZYgL3Z0ZlmMgAAJ1iAvdnRmWYyAAAoWIC92dGZZjIAAClYgL3Z0ZlmMgAAKliAvdnRmWYyAAAqWIC92dGZZjIAACtYgL3Z0ZlmMgAALFiAvdnRmWYyAAAtWIC92dGZZjIAAC5YgL3Z0ZlmMgAAL1iAvdnRmWYyAAAwWIC92dGZZjIAADFYgL3Z0ZlmMgAAMliAvdnRmWYyAAAzWIC92dGZZjIAADRYgL3Z0ZlmMgAANViAvdnRmWYyAAA2WIC92dGZZjIAADdYgL3Z0ZlmMgAAOFiAvdnRmWYyAAA5WIC92dGZZjIAADpYgL3Z0ZlmMgAAO1iAvdnRmWYyAAA8WIC92dGZZjIAAD1YgL3Z0ZlmMgAAPliAvdnRmWYyAAA/WIC92dGZZjIAAEBYgL3Z0ZlmMgAAQViAvdnRmWYyAABCWIC92dGZZjIAAENYgL3Z0ZlmMgAARFiAvdnRmWYyAABFWIC92dGZZjIAAEZYgL3Z0ZlmMgAAR1iAvdnRmWYyAABIWIC92dGZZjIAAElYgL3Z0ZlmMgAASliAvdnRmWYyAABLWIC92dGZZjIAAExYgL3Z0ZlmMgAATViAvdnRmWYyAABOWIC92dGZZjIAAE9YgL3Z0ZlmMgAAUFiAvdnRmWYyAABRWIC92dGZZjIAAFJYgL3Z0ZlmMgAAU1iAvdnRmWYyAABUWIC92dGZZjIAAFVYgL3Z0ZlmMgAAVliAvdnRmWYyAABXWIC92dGZZjIAAFhYgL3Z0ZlmMgAAWViAvdnRmWYyAABaWIC92dGZZjIAAFtYgL3Z0ZlmMgAAXFiAvdnRmWYyAABdWIC92dGZZjIAAF5YgL3Z0ZlmMgAAX1iAvdnRmWYyAABgWIC92dGZZjIAAGF=');
+            
+            // Set sound effects volume
+            shootSound.volume = 0.3;
+            hitSound.volume = 0.5;
+            explosionSound.volume = 0.7;
+            
+            // Word list
+            const wordList = [
+                'APPLE', 'ORANGE', 'MANGO', 'BANANA', 'GRAPE', 
+                'LEMON', 'PEACH', 'PEAR', 'KIWI', 'MELON',
+                'CHERRY', 'BERRY', 'PLUM', 'DATE', 'FIG',
+                'LIME', 'PAPAYA', 'GUAVA', 'LYCHEE', 'COCONUT'
+            ];
+            
+            // Difficulty settings
+            const difficultySettings = {
+                easy: { misses: 10, speed: 1, spawnRate: 3000 },
+                medium: { misses: 5, speed: 1.5, spawnRate: 2500 },
+                hard: { misses: 3, speed: 2, spawnRate: 2000 }
+            };
+            
+            // Alphabet colors
+            const alphabetColors = [
+                '#ff0000', '#ff8c00', '#ffcc00', '#ff0000', '#ff8c00', 
+                '#ffcc00', '#ff0000', '#ff8c00', '#ffcc00', '#ff0000'
+            ];
+            
+            // Initialize voice recognition if available
+            try {
+                const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                if (SpeechRecognition) {
+                    recognition = new SpeechRecognition();
+                    recognition.continuous = true;
+                    recognition.interimResults = true;
+                    recognition.maxAlternatives = 1;
+                    
+                    recognition.onresult = function(event) {
+                        if (!voiceActive || !gameActive || !currentWord) return;
+                        
+                        const result = event.results[event.results.length - 1][0].transcript.trim().toUpperCase();
+                        const lastChar = result[result.length - 1];
+                        
+                        if (lastChar && /[A-Z]/.test(lastChar)) {
+                            processKey(lastChar);
+                        }
+                    };
+                    
+                    recognition.onerror = function(event) {
+                        console.error('Speech recognition error', event.error);
+                        voiceStatus.textContent = 'Voice: Error - ' + event.error;
+                        voiceActive = false;
+                    };
+                }
+            } catch (e) {
+                console.error('Speech recognition not supported', e);
+                voiceBtn.style.display = 'none';
+            }
+            
+            // Voice control toggle
+            voiceBtn.addEventListener('click', function() {
+                if (!recognition) return;
+                
+                if (voiceActive) {
+                    recognition.stop();
+                    voiceActive = false;
+                    voiceStatus.textContent = 'Voice: Off';
+                    voiceBtn.textContent = '🎤 Enable Voice Control';
+                } else {
+                    try {
+                        recognition.start();
+                        voiceActive = true;
+                        voiceStatus.textContent = 'Voice: Listening...';
+                        voiceBtn.textContent = '🔴 Disable Voice Control';
+                        
+                        // Speak instruction
+                        speak("Voice control activated. Say letters to shoot.");
+                    } catch (e) {
+                        voiceStatus.textContent = 'Voice: Error';
+                        console.error('Recognition start error', e);
+                    }
+                }
+            });
+            
+            // Text-to-speech function
+            function speak(text) {
+                if ('speechSynthesis' in window) {
+                    const utterance = new SpeechSynthesisUtterance(text);
+                    utterance.rate = 1.0;
+                    utterance.pitch = 1.0;
+                    window.speechSynthesis.speak(utterance);
+                }
+            }
+            
+            // Set difficulty
+            difficultyBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    difficultyBtns.forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    difficulty = this.dataset.difficulty;
+                    
+                    const settings = difficultySettings[difficulty];
+                    missesLeft = settings.misses;
+                    fallSpeed = settings.speed;
+                    spawnRate = settings.spawnRate;
+                    
+                    levelElement.textContent = difficulty.charAt(0).toUpperCase() + difficulty.slice(1);
+                    missesLeftElement.textContent = missesLeft;
+                    
+                    // Speak difficulty change
+                    speak("Difficulty set to " + difficulty);
+                });
+            });
+            
+            // Start game
+            startBtn.addEventListener('click', startGame);
+            
+            // Restart game
+            restartBtn.addEventListener('click', function() {
+                gameOverScreen.style.display = 'none';
+                startGame();
+            });
+            
+            // Keyboard input for desktop
+            document.addEventListener('keydown', function(e) {
+                if (!gameActive || !currentWord) return;
+                
+                const key = e.key.toUpperCase();
+                processKey(key);
+            });
+            
+            // Click on virtual keyboard
+            keys.forEach(key => {
+                key.addEventListener('click', function() {
+                    if (!gameActive || !currentWord) return;
+                    
+                    const keyValue = this.getAttribute('data-key');
+                    processKey(keyValue);
+                    
+                    // Create shooting effect
+                    createShootingEffect(this);
+                });
+            });
+            
+            function processKey(key) {
+                // Play shoot sound
+                shootSound.currentTime = 0;
+                shootSound.play().catch(e => console.log("Audio play failed:", e));
+                
+                // Get the current target letter
+                const targetLetter = currentWord.text[currentLetterIndex];
+                
+                if (key === targetLetter) {
+                    // Play hit sound
+                    hitSound.currentTime = 0;
+                    hitSound.play().catch(e => console.log("Audio play failed:", e));
+                    
+                    // Correct key pressed
+                    const letterElement = currentWord.letters[currentLetterIndex];
+                    letterElement.classList.add('correct');
+                    
+                    // Update target display
+                    const targetLetterElements = currentTargetElement.querySelectorAll('.target-letter');
+                    targetLetterElements[currentLetterIndex].classList.add('correct');
+                    
+                    currentLetterIndex++;
+                    
+                    // Check if word is completed
+                    if (currentLetterIndex >= currentWord.text.length) {
+                        // Play explosion sound
+                        explosionSound.currentTime = 0;
+                        explosionSound.play().catch(e => console.log("Audio play failed:", e));
+                        
+                        // Word completed
+                        score += currentWord.text.length * 5;
+                        scoreElement.textContent = score;
+                        
+                        // Create hit effect
+                        const hitEffect = document.createElement('div');
+                        hitEffect.classList.add('hit-effect');
+                        hitEffect.textContent = `+${currentWord.text.length * 5}`;
+                        hitEffect.style.left = currentWord.element.offsetLeft + 'px';
+                        hitEffect.style.top = currentWord.element.offsetTop + 'px';
+                        gameArea.appendChild(hitEffect);
+                        
+                        // Remove effect after animation
+                        setTimeout(() => {
+                            hitEffect.remove();
+                        }, 1000);
+                        
+                        // Remove word
+                        currentWord.element.remove();
+                        activeWords = activeWords.filter(w => w !== currentWord);
+                        
+                        // Reset current word
+                        currentWord = null;
+                        currentLetterIndex = 0;
+                        currentTargetElement.innerHTML = '';
+                        
+                        // Select new current word if available
+                        if (activeWords.length > 0) {
+                            setCurrentWord(activeWords[0]);
+                        }
+                    }
+                } else {
+                    // Wrong key pressed
+                    mistakes++;
+                    mistakesElement.textContent = mistakes;
+                    
+                    // Shake game area for wrong key
+                    gameArea.classList.add('danger-mode');
+                    setTimeout(() => {
+                        gameArea.classList.remove('danger-mode');
+                    }, 500);
+                }
+            }
+            
+            function createShootingEffect(keyElement) {
+                // Create bullet effect
+                const bullet = document.createElement('div');
+                bullet.classList.add('bullet');
+                
+                // Position bullet at the gun sight
+                const gunSightRect = gunSight.getBoundingClientRect();
+                const gameAreaRect = gameArea.getBoundingClientRect();
+                
+                bullet.style.left = (gunSightRect.left + gunSightRect.width/2 - gameAreaRect.left - 5) + 'px';
+                bullet.style.top = (gunSightRect.top + gunSightRect.height/2 - gameAreaRect.top - 5) + 'px';
+                
+                gameArea.appendChild(bullet);
+                
+                // Animate bullet to the key that was pressed
+                const keyRect = keyElement.getBoundingClientRect();
+                const targetX = keyRect.left + keyRect.width/2 - gameAreaRect.left - 5;
+                const targetY = keyRect.top + keyRect.height/2 - gameAreaRect.top - 5;
+                
+                // Calculate distance and direction
+                const startX = gunSightRect.left + gunSightRect.width/2 - gameAreaRect.left - 5;
+                const startY = gunSightRect.top + gunSightRect.height/2 - gameAreaRect.top - 5;
+                
+                const deltaX = targetX - startX;
+                const deltaY = targetY - startY;
+                
+                // Set custom properties for animation
+                bullet.style.setProperty('--shoot-x', deltaX + 'px');
+                bullet.style.setProperty('--shoot-y', deltaY + 'px');
+                
+                // Show and animate bullet
+                bullet.style.display = 'block';
+                bullet.style.animation = `shoot 0.5s forwards`;
+                
+                // Remove bullet after animation
+                setTimeout(() => {
+                    bullet.remove();
+                }, 500);
+            }
+            
+            function startGame() {
+                // Reset game state
+                gameActive = true;
+                score = 0;
+                mistakes = 0;
+                
+       const settings = difficultySettings[difficulty];
+                missesLeft = settings.misses;
+                fallSpeed = settings.speed;
+                spawnRate = settings.spawnRate;
+                
+                scoreElement.textContent = score;
+                mistakesElement.textContent = mistakes;
+                missesLeftElement.textContent = missesLeft;
+                
+                // Clear any existing words
+                gameArea.querySelectorAll('.word').forEach(el => el.remove());
+                activeWords = [];
+                currentWord = null;
+                currentLetterIndex = 0;
+                currentTargetElement.innerHTML = '';
+                
+                // Start word spawn interval
+                clearInterval(wordInterval);
+                wordInterval = setInterval(spawnWord, spawnRate);
+                
+                // Start fall animation
+                clearInterval(fallInterval);
+                fallInterval = setInterval(moveWords, 20);
+                
+                // Speak game start
+                speak("Game started! Good luck!");
+            }
+            
+            function spawnWord() {
+                if (!gameActive) return;
+                
+                const wordElement = document.createElement('div');
+                wordElement.classList.add('word');
+                
+                // Random word from word list
+                const wordText = wordList[Math.floor(Math.random() * wordList.length)];
+                
+                // Position
+                const left = Math.random() * (gameArea.offsetWidth - wordText.length * 40);
+                wordElement.style.left = `${left}px`;
+                wordElement.style.top = `-50px`;
+                
+                // Create letter elements
+                const letters = [];
+                for (let i = 0; i < wordText.length; i++) {
+                    const letterElement = document.createElement('div');
+                    letterElement.classList.add('letter');
+                    letterElement.textContent = wordText[i];
+                    
+                    // Random color for each letter
+                    const colorIndex = Math.floor(Math.random() * alphabetColors.length);
+                    letterElement.style.background = alphabetColors[colorIndex];
+                    
+                    wordElement.appendChild(letterElement);
+                    letters.push(letterElement);
+                }
+                
+                gameArea.appendChild(wordElement);
+                
+                const wordObject = {
+                    element: wordElement,
+                    letters: letters,
+                    text: wordText
+                };
+                
+                activeWords.push(wordObject);
+                
+                // Set as current word if none is selected
+                if (!currentWord) {
+                    setCurrentWord(wordObject);
+                }
+            }
+            
+            function setCurrentWord(wordObject) {
+                currentWord = wordObject;
+                currentLetterIndex = 0;
+                
+                // Update target display
+                currentTargetElement.innerHTML = '';
+                for (let i = 0; i < wordObject.text.length; i++) {
+                    const targetLetter = document.createElement('div');
+                    targetLetter.classList.add('target-letter');
+                    targetLetter.textContent = wordObject.text[i];
+                    currentTargetElement.appendChild(targetLetter);
+                }
+            }
+            
+            function moveWords() {
+                if (!gameActive) return;
+                
+                activeWords.forEach((wordObject, index) => {
+                    const top = parseInt(wordObject.element.style.top);
+                    wordObject.element.style.top = `${top + fallSpeed}px`;
+                    
+                    // Check if word reached the bottom
+                    if (top > gameArea.offsetHeight) {
+                        wordObject.element.remove();
+                        activeWords.splice(index, 1);
+                        
+                        // If this was the current word, reset
+                        if (currentWord === wordObject) {
+                            currentWord = null;
+                            currentLetterIndex = 0;
+                            currentTargetElement.innerHTML = '';
+                            
+                            // Select new current word if available
+                            if (activeWords.length > 0) {
+                                setCurrentWord(activeWords[0]);
+                            }
+                        }
+                        
+                        missesLeft--;
+                        missesLeftElement.textContent = missesLeft;
+                        
+                        // Shake game area for miss
+                        gameArea.classList.add('danger-mode');
+                        setTimeout(() => {
+                            gameArea.classList.remove('danger-mode');
+                        }, 500);
+                        
+                        if (missesLeft <= 0) {
+                            endGame();
+                        }
+                    }
+                });
+            }
+            
+            function endGame() {
+                gameActive = false;
+                clearInterval(wordInterval);
+                clearInterval(fallInterval);
+                
+                finalScoreElement.textContent = score;
+                gameOverScreen.style.display = 'flex';
+                
+                // Speak game over
+                speak("Game over! Your final score is " + score);
+            }
+        });
+    </script>
+</body>
+</html>
